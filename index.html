@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Наша история | Ты — целая вселенная</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 40%, #140b2e, #0a041a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* звёздный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                              radial-gradient(1px 1px at 70px 120px, #ffc0cb, rgba(0,0,0,0));
+            background-size: 150px 150px, 100px 100px;
+            background-repeat: repeat;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        /* светящиеся сферы */
+        .glow-orb {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(255,80,120,0.25), transparent 70%);
+            border-radius: 50%;
+            top: -20vh;
+            right: -20vw;
+            pointer-events: none;
+            filter: blur(60px);
+        }
+
+        .glow-orb2 {
+            position: fixed;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(180,70,200,0.2), transparent 70%);
+            border-radius: 50%;
+            bottom: -30vh;
+            left: -30vw;
+            pointer-events: none;
+            filter: blur(80px);
+        }
+
+        .love-card {
+            max-width: 560px;
+            width: 100%;
+            background: rgba(12, 8, 24, 0.55);
+            backdrop-filter: blur(20px);
+            border-radius: 68px;
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 180, 200, 0.25);
+            overflow: hidden;
+            transition: 0.3s;
+            padding: 28px 24px 38px;
+            text-align: center;
+            border: 1px solid rgba(255, 200, 220, 0.35);
+        }
+
+        /* вензель / украшение */
+        .decor-line {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            opacity: 0.7;
+        }
+        .decor-line span {
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: #ffb7c5;
+        }
+
+        .greeting {
+            color: #fff0f2;
+            font-weight: 400;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            text-shadow: 0 0 8px rgba(255,100,130,0.5);
+        }
+
+        .greeting span {
+            display: inline-block;
+            background: linear-gradient(115deg, #ff4d6d, #ff9f6e);
+            padding: 8px 28px;
+            border-radius: 80px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 8px 20px rgba(255,51,102,0.4);
+            backdrop-filter: blur(4px);
+        }
+
+        .start-btn {
+            background: linear-gradient(105deg, #ff4d6d, #ff8c5a);
+            border: none;
+            padding: 18px 32px;
+            font-size: 1.7rem;
+            font-weight: 700;
+            border-radius: 80px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 245, 220, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 18px 0 20px;
+            font-family: inherit;
+            width: 88%;
+            letter-spacing: 2px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .start-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+        }
+
+        .heart-content {
+            display: none;
+        }
+
+        .heart-content.active {
+            display: block;
+            animation: floatGlow 0.9s ease forwards;
+        }
+
+        @keyframes floatGlow {
+            0% { opacity: 0; transform: translateY(30px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* рамка фото — эффект сияния */
+        .photo-frame {
+            margin: 12px 0 18px;
+            border-radius: 56px;
+            background: linear-gradient(125deg, #ffb3c6, #ff6f91);
+            padding: 5px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255,80,120,0.3);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            max-height: 480px;
+            object-fit: cover;
+            border-radius: 52px;
+            display: block;
+            background: #170e22;
+            transition: transform 0.2s;
+        }
+
+        /* индикаторы — теперь миниатюрные и элегантные */
+        .photo-counter {
+            margin: 16px 0 6px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .photo-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 10px;
+            background: rgba(255, 210, 220, 0.5);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: pointer;
+        }
+
+        .photo-dot.active {
+            background: #ff7b5c;
+            width: 28px;
+            box-shadow: 0 0 6px #ffaa88;
+        }
+
+        /* плеер — романтичный */
+        .music-player {
+            background: rgba(25, 18, 40, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 80px;
+            padding: 10px 20px;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid rgba(255, 150, 170, 0.45);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ffeef2;
+            font-weight: 500;
+        }
+
+        .track-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: rgba(255, 70, 100, 0.35);
+            padding: 5px 16px;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(5px);
+        }
+
+        .play-pause {
+            background: #ff5a7c;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            padding: 8px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-family: inherit;
+        }
+
+        .play-pause:active {
+            transform: scale(0.94);
+        }
+
+        .tiny-note {
+            margin-top: 24px;
+            font-size: 12px;
+            color: #ffc0d0;
+            opacity: 0.75;
+            letter-spacing: 1px;
+            font-style: italic;
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 80px;
+            backdrop-filter: blur(4px);
+        }
+
+        button {
+            background: none;
+            border: none;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 420px;
+            background: linear-gradient(125deg, #ffb0c3, #ff7795);
+            border-radius: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 17px;
+            text-align: center;
+            padding: 20px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .photo-placeholder span {
+            font-size: 56px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        @keyframes gentleZoom {
+            0% { transform: scale(1.02); opacity: 0.7; filter: brightness(1.05); }
+            100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+        }
+
+        .fade-img {
+            animation: gentleZoom 0.55s ease-out;
+        }
+
+        /* сердечко под фото */
+        .heart-floating {
+            margin-top: 8px;
+            font-size: 18px;
+            letter-spacing: 6px;
+            color: #ffa5bb;
+        }
+    </style>
+</head>
+<body>
+<div class="glow-orb"></div>
+<div class="glow-orb2"></div>
+
+<div class="love-card">
+    <div class="decor-line">
+        <span>✦ ✦ ✦</span>
+    </div>
+    <div class="greeting">
+        <span>💖 это мы 💖</span>
+    </div>
+
+    <button class="start-btn" id="startButton">💖 Нажми на кнопочку 💖</button>
+
+    <div id="magicContent" class="heart-content">
+        <div class="photo-frame" id="ourPhotoFrame">
+            <div id="photoContainer"></div>
+        </div>
+        <div class="photo-counter" id="photoCounter"></div>
+        <div class="heart-floating">❤️ частичка нашей истории ❤️</div>
+
+        <div class="music-player">
+            <div class="track-info">
+                <span>🎵</span>
+                <div class="track-name">Jah Khalib — Ты словно целая вселенная</div>
+            </div>
+            <button class="play-pause" id="playPauseBtn">▶️ Слушать</button>
+        </div>
+        <div class="tiny-note">
+            💖 каждый кадр — это мы💖
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== ТВОИ ФАЙЛЫ ==========
+        const PHOTOS_LIST = [
+            "d3b41384-fbda-420a-8f5a-6a57a827c9f6.jpg",
+            "684a60f1-70f5-4fcf-9d99-449d45b61224.jpg",
+            "68ffa284-80ef-4843-9a3f-538e33677f29.jpg",
+            "48a3ed09-3d2e-424a-bff5-8ef04cfd3326.jpg",
+            "cceeb29d-867f-4ac7-a7e6-d9a381a788dd.jpg",
+            "90db5617-2315-41bb-8259-8d1d4ab19d90.jpg",
+            "60aa749b-9484-42a0-8ee9-1a8cf6a8333f.jpg",
+            "b13f4d36-7130-41bc-b733-1cf39711157e.jpg",
+            "8fa022d2-ce71-487a-8547-a4c0b7c01422.jpg",
+            "22c8bb45-aef5-4f5b-9583-c47a17ff80d4.jpg"
+        ];
+        const YOUR_MP3_URL = "Jah_Khalib_-_Ty_slovno_celaya_vselennaya_48847170.mp3";
+        
+        let currentPhotoIndex = 0;
+        let slideshowInterval = null;
+        let isPlayingSlideshow = false;
+        
+        const photoContainer = document.getElementById('photoContainer');
+        const counterContainer = document.getElementById('photoCounter');
+        
+        function createDots() {
+            counterContainer.innerHTML = '';
+            PHOTOS_LIST.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('photo-dot');
+                if (index === currentPhotoIndex) dot.classList.add('active');
+                dot.addEventListener('click', () => {
+                    if (isPlayingSlideshow) {
+                        showPhotoByIndex(index);
+                        resetSlideshowTimer();
+                    } else {
+                        showPhotoByIndex(index);
+                    }
+                });
+                counterContainer.appendChild(dot);
+            });
+        }
+        
+        function updateActiveDot(index) {
+            const dots = document.querySelectorAll('.photo-dot');
+            dots.forEach((dot, i) => {
+                if (i === index) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+        
+        function showPhotoByIndex(index) {
+            if (index < 0 || index >= PHOTOS_LIST.length) return;
+            const imgUrl = PHOTOS_LIST[index];
+            const img = new Image();
+            img.style.width = '100%';
+            img.style.borderRadius = '52px';
+            img.style.display = 'block';
+            img.style.cursor = 'pointer';
+            img.classList.add('fade-img');
+            
+            img.onload = () => {
+                photoContainer.innerHTML = '';
+                photoContainer.appendChild(img);
+                img.addEventListener('click', () => window.open(imgUrl, '_blank'));
+            };
+            img.onerror = () => {
+                photoContainer.innerHTML = `<div class="photo-placeholder"><span>📸</span><p>Фото не найдено</p><p style="font-size:12px;">${imgUrl}</p></div>`;
+            };
+            img.src = imgUrl;
+            currentPhotoIndex = index;
+            updateActiveDot(currentPhotoIndex);
+        }
+        
+        function nextPhoto() {
+            let nextIndex = currentPhotoIndex + 1;
+            if (nextIndex >= PHOTOS_LIST.length) nextIndex = 0;
+            showPhotoByIndex(nextIndex);
+        }
+        
+        function startSlideshow() {
+            if (slideshowInterval) clearInterval(slideshowInterval);
+            isPlayingSlideshow = true;
+            slideshowInterval = setInterval(() => nextPhoto(), 3000);
+        }
+        
+        function resetSlideshowTimer() {
+            if (slideshowInterval) {
+                clearInterval(slideshowInterval);
+                slideshowInterval = setInterval(() => nextPhoto(), 5000);
+            }
+        }
+        
+        // МУЗЫКА
+        let audio = new Audio();
+        let isPlayingMusic = false;
+        
+        function initMusic(url) {
+            audio.src = url;
+            audio.preload = "auto";
+            audio.loop = true;
+            audio.load();
+        }
+        
+        function startMusic() {
+            audio.play().then(() => {
+                isPlayingMusic = true;
+                playBtn.innerHTML = "⏸️ Пауза";
+            }).catch(e => console.log("авто-музыка:", e));
+        }
+        
+        function togglePlayMusic() {
+            if (isPlayingMusic) {
+                audio.pause();
+                playBtn.innerHTML = "▶️ Слушать";
+                isPlayingMusic = false;
+            } else {
+                audio.play().catch(e => {});
+                playBtn.innerHTML = "⏸️ Пауза";
+                isPlayingMusic = true;
+            }
+        }
+        
+        initMusic(YOUR_MP3_URL);
+        const playBtn = document.getElementById('playPauseBtn');
+        playBtn.addEventListener('click', togglePlayMusic);
+        
+        audio.addEventListener('play', () => {
+            isPlayingMusic = true;
+            playBtn.innerHTML = "⏸️ Пауза";
+        });
+        audio.addEventListener('pause', () => {
+            isPlayingMusic = false;
+            playBtn.innerHTML = "▶️ Слушать";
+        });
+        
+        const startBtn = document.getElementById('startButton');
+        const contentBlock = document.getElementById('magicContent');
+        
+        startBtn.addEventListener('click', () => {
+            if (!contentBlock.classList.contains('active')) {
+                contentBlock.classList.add('active');
+                startBtn.style.opacity = '0.8';
+                startBtn.disabled = true;
+                startBtn.innerText = '💖 История воспроизводится 💖';
+                
+                createDots();
+                showPhotoByIndex(0);
+                startSlideshow();
+                startMusic();
+            }
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            if (slideshowInterval) clearInterval(slideshowInterval);
+        });
+    })();
+</script>
+</body>
+</html>
